@@ -864,7 +864,7 @@ const CATS_BASE = [
   ["Cemitério","--c8"],["IA","--c7"],["Combustível","--c2"],["Estacionamento","--c6"],
   ["Moradia","--c1"],["Energia","--c3"],["Água","--c2"],["Internet e telefone","--c7"],
   ["Mercado","--c6"],["Cartão de crédito","--c5"],["Educação","--c4"],["Saúde","--c8"],
-  ["Transporte","--c2"],["Assinaturas","--c4"],["Impostos e taxas","--c8"],["Outros","--c8"]
+  ["Transporte","--c2"],["Compras online","--c7"],["Assinaturas","--c4"],["Impostos e taxas","--c8"],["Outros","--c8"]
 ];
 let CATS = CATS_BASE.slice();
 const catColor = n => { const c = CATS.find(x=>x[0]===n)||CATS_BASE.find(x=>x[0]===n); const v=c?c[1]:"--c8"; return /^--/.test(v)?`var(${v})`:v; };
@@ -1023,7 +1023,7 @@ function desenharToggle(qual,n,resumo){
 ["contas","gastos"].forEach(q=>$(q==="contas"?"tglContas":"tglGastos").onclick=()=>{ LISTAS[q]=!LISTAS[q]; try{ localStorage.setItem("frfp-listas",JSON.stringify(LISTAS)); }catch(e){} render(); });
 /* ---------- gastos do dia a dia ---------- */
 const ehGasto=c=>c && c.natureza==="gasto";
-const ATALHOS=[["⛽","Abastecimento","Combustível"],["🅿️","Estacionamento","Estacionamento"],["🛒","Mercado","Compras comida"],["🥖","Padaria","Alimentação"],["🍔","Fast Food","Alimentação"],["💊","Farmácia","Outros"]];
+const ATALHOS=[["⛽","Abastecimento","Combustível"],["🅿️","Estacionamento","Estacionamento"],["🛒","Mercado","Compras comida"],["🥖","Padaria","Alimentação"],["🍔","Fast Food","Alimentação"],["💊","Farmácia","Outros"],["📦","Mercado Livre","Compras online"],["🛍️","Shopee","Compras online"],["👗","Shein","Compras online"]];
 function renderGastos(k,G){
   const ts=c=>Date.parse(c.criado_em||"")||Number(c.criado)||0; G=G.slice().sort((a,b)=>diaNo(b,k)-diaNo(a,k)||ts(b)-ts(a));
   const tot=G.reduce((s,c)=>s+valorNo(c,k),0);
