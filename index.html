@@ -745,6 +745,8 @@ a.casal-btn{text-decoration:none;color:inherit}
     <ul id="sdTips" hidden><li>Revise seus gastos</li><li>Veja as contas em atraso</li><li>Ajuste o que dá para cortar este mês</li></ul>
   </section>
 
+  <section id="frfp-plan" aria-labelledby="fp-title" hidden></section>
+
   <section class="ent a-ana" id="analise" aria-label="Análise do mês">
     <div class="ent-head"><h2>Análise do mês</h2><span class="note" style="text-align:right">baseada nos números e nas suas observações</span></div>
     <ul class="ai-list" id="anaLista"></ul>
@@ -856,6 +858,7 @@ a.casal-btn{text-decoration:none;color:inherit}
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+<script src="planejamento.js"></script>
 <script>
 (function(){
 const CATS_BASE = [
@@ -971,6 +974,22 @@ function render(){
   renderEntradas(k, ents, eFixa, eCnpj, totalSaldo, ar);
   renderBalanco(k);
   renderAnalise(k);
+  // Planejamento é somente leitura: usa o mesmo mês e os mesmos lançamentos do painel.
+  const planHost=$("frfp-plan");
+  if(planHost && window.FRFPPlanning && loaded.contas && loaded.entradas){
+    try {
+      const pendentes=doMes.filter(c=>!noSaldo(c,k));
+      const atrasosAnteriores=atrasadasAte(k).filter(x=>x.m<k && !ehGasto(x.c));
+      window.FRFPPlanning.mount(planHost,{
+        month:MESES[viewM]+" "+viewY, received:renda, spent:totalSaldo, expected:ar.v,
+        pending:pendentes.reduce((s,c)=>s+valorNo(c,k),0),
+        previousLate:atrasosAnteriores.reduce((s,x)=>s+x.v,0),
+        hasData:!!(ents.length||doMes.length||atrasosAnteriores.length),
+        examples:doMes.some(c=>c.exemplo)||ents.some(e=>e.exemplo)||atrasosAnteriores.some(x=>x.c.exemplo)
+      });
+      planHost.hidden=false;
+    } catch(e){ planHost.hidden=true; console.error("Planejamento indisponível",e); }
+  }
   $("grafBtn").href=$("verGraf").href="graficos.html?mes="+k;
 
   // categorias
@@ -1382,7 +1401,7 @@ function renderAnalise(k){
   const fora=a.imp+a.pont+a.ext+a.inc;
   add(a.saldo<0?"bad":a.saldo<a.ent*0.15?"warn":"ok", a.saldo<0?"📉":"📈", a.saldo<0?`Faltam ${fmt(-a.saldo)} neste mês`:`Sobram ${fmt(a.saldo)} neste mês`, `O que já entrou (${fmt(a.ent)}) menos as saídas (${fmt(a.sai)}).`);
   const arA=aReceberMes(k);
-  if(arA.v>0){ const fim=a.saldo+arA.v; add(fim<0?"warn":"info","🗓️",`Ainda vão entrar ${fmt(arA.v)}`,`${arA.n===1?"Uma entrada prevista":arA.n+" entradas previstas"}${arA.prox?`, a primeira no dia ${arA.prox}`:""}. Só contam no total quando o dinheiro cai. Se tudo entrar, o mês fecha ${fim<0?"faltando "+fmt(-fim):"com sobra de "+fmt(fim)}.${a.saldo<0&&fim>=0?" Segure as contas que vencem antes do dinheiro entrar.":""}`); }
+  if(arA.v>0){ const fim=a.saldo+arA.v-a.Ctodas.filter(c=>!noSaldo(c,k)).reduce((s,c)=>s+valorNo(c,k),0); add(fim<0?"warn":"info","🗓️",`Ainda vão entrar ${fmt(arA.v)}`,`${arA.n===1?"Uma entrada prevista":arA.n+" entradas previstas"}${arA.prox?`, a primeira no dia ${arA.prox}`:""}. Só contam no total quando o dinheiro cai. Se tudo entrar e as contas cadastradas deste mês forem pagas, o resultado previsto fica ${fim<0?"faltando "+fmt(-fim):"com sobra de "+fmt(fim)}.${a.saldo<0&&fim>=0?" Segure as contas que vencem antes do dinheiro entrar.":""}`); }
   if(fora>0){
     const det=[a.imp?`imprevistos ${fmt(a.imp)} (${nomes(a.C.filter(x=>a.tem(x,"imprevisto")))})`:"", a.pont?`gastos que não se repetem ${fmt(a.pont)}`:"", a.ext?`renda extra ${fmt(a.ext)}`:"", a.inc?`entradas que podem não acontecer ${fmt(a.inc)}`:""].filter(Boolean).join("; ");
     add(a.base<0?"bad":"ok","🧭",`Resultado de base: ${fmt(a.base)}`,`É quanto sobra num mês comum, levando em conta suas observações: ${det}. ${a.base<0?"Mesmo sem esses itens a casa fica no vermelho: o problema está nas contas fixas.":a.saldo<0?"O vermelho deste mês veio dos itens fora do comum, não das contas fixas.":"Use esse valor para planejar os próximos meses, não o saldo com extras."}`);
@@ -1393,7 +1412,7 @@ function renderAnalise(k){
   else add("bad","📊","Nenhuma entrada cadastrada","Sem entradas, as contas do mês não têm de onde ser pagas. Cadastre a entrada fixa e as do CNPJ.");
   const atr=a.Ctodas.filter(c=>!pago(c,k)&&status(c,k).late);
   if(atr.length) add("bad","⏰",`${atr.length} ${atr.length===1?"conta atrasada":"contas atrasadas"}: ${fmt(atr.reduce((s,c)=>s+valorNo(c,k),0))}`,`${nomes(atr)}. Elas ficam fora do saldo do mês até serem pagas, mas costumam gerar juros e multa: quite primeiro as essenciais.`);
-  if(k===TODAY_YM){ const hoje=now.getDate(); const prox=a.C.filter(c=>!pago(c,k)&&!naoPaga(c,k)&&diaNo(c,k)>=hoje&&diaNo(c,k)<=hoje+7);
+  if(k===TODAY_YM){ const hoje=now.getDate(); const prox=a.Ctodas.filter(c=>!ehGasto(c)&&!pago(c,k)&&!status(c,k).late&&diaNo(c,k)>=hoje&&diaNo(c,k)<=hoje+7);
     if(prox.length) add("warn","📅",`${fmt(prox.reduce((s,c)=>s+valorNo(c,k),0))} vencem nos próximos 7 dias`,nomes(prox)+"."); }
   const cat={}; a.C.forEach(c=>cat[c.categoria||"Outros"]=(cat[c.categoria||"Outros"]||0)+valorNo(c,k));
   const top=Object.entries(cat).sort((x,y)=>y[1]-x[1])[0];
