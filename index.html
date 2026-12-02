@@ -516,7 +516,7 @@ input,select,textarea{font-size:16px!important}
 .btn.gasto{background:#F59E0B;box-shadow:0 4px 0 #B45309;color:#fff}
 .btn.gasto:hover{background:#EA9A0A}
 .a-gastos{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.a-gastos .listhead{flex-wrap:nowrap}.a-gastos .listhead h2{font-size:clamp(17px,4.8vw,20px);white-space:nowrap}.a-gastos .listhead .btn{white-space:nowrap;flex:none}
+.a-list .listhead{flex-wrap:nowrap}.a-list .listhead .btn{white-space:nowrap;flex:none}.a-gastos .listhead{flex-wrap:nowrap}.a-gastos .listhead h2{font-size:clamp(17px,4.8vw,20px);white-space:nowrap}.a-gastos .listhead .btn{white-space:nowrap;flex:none}
 @media(max-width:400px){.a-gastos .listhead .btn{padding-left:12px;padding-right:12px}}
 .g-sub{margin:-4px 0 0;color:var(--muted);font-size:13.5px}
 .g-tot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#FFF4DB;border-radius:14px;padding:10px 14px}
@@ -745,8 +745,6 @@ a.casal-btn{text-decoration:none;color:inherit}
     <ul id="sdTips" hidden><li>Revise seus gastos</li><li>Veja as contas em atraso</li><li>Ajuste o que dá para cortar este mês</li></ul>
   </section>
 
-  <section id="frfp-plan" aria-labelledby="fp-title" hidden></section>
-
   <section class="ent a-ana" id="analise" aria-label="Análise do mês">
     <div class="ent-head"><h2>Análise do mês</h2><span class="note" style="text-align:right">baseada nos números e nas suas observações</span></div>
     <ul class="ai-list" id="anaLista"></ul>
@@ -820,6 +818,7 @@ a.casal-btn{text-decoration:none;color:inherit}
   <section class="a-list" style="display:flex;flex-direction:column;gap:12px">
     <div class="listhead">
       <h2>Contas do mês</h2>
+      <button type="button" class="btn" id="novaContaBtn">+ Nova conta</button>
     </div>
     <div class="g-tot c-tot"><span>Total de contas no mês</span><b id="cTotal">R$ 0,00</b><small id="cQtd"></small></div>
     <button type="button" class="toggle-lista" id="tglContas" aria-expanded="false" aria-controls="contasCorpo" hidden></button>
@@ -858,7 +857,6 @@ a.casal-btn{text-decoration:none;color:inherit}
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
-<script src="planejamento.js"></script>
 <script>
 (function(){
 const CATS_BASE = [
@@ -974,22 +972,6 @@ function render(){
   renderEntradas(k, ents, eFixa, eCnpj, totalSaldo, ar);
   renderBalanco(k);
   renderAnalise(k);
-  // Planejamento é somente leitura: usa o mesmo mês e os mesmos lançamentos do painel.
-  const planHost=$("frfp-plan");
-  if(planHost && window.FRFPPlanning && loaded.contas && loaded.entradas){
-    try {
-      const pendentes=doMes.filter(c=>!noSaldo(c,k));
-      const atrasosAnteriores=atrasadasAte(k).filter(x=>x.m<k && !ehGasto(x.c));
-      window.FRFPPlanning.mount(planHost,{
-        month:MESES[viewM]+" "+viewY, received:renda, spent:totalSaldo, expected:ar.v,
-        pending:pendentes.reduce((s,c)=>s+valorNo(c,k),0),
-        previousLate:atrasosAnteriores.reduce((s,x)=>s+x.v,0),
-        hasData:!!(ents.length||doMes.length||atrasosAnteriores.length),
-        examples:doMes.some(c=>c.exemplo)||ents.some(e=>e.exemplo)||atrasosAnteriores.some(x=>x.c.exemplo)
-      });
-      planHost.hidden=false;
-    } catch(e){ planHost.hidden=true; console.error("Planejamento indisponível",e); }
-  }
   $("grafBtn").href=$("verGraf").href="graficos.html?mes="+k;
 
   // categorias
@@ -1283,7 +1265,7 @@ $("prev").onclick=()=>{ viewM--; if(viewM<0){viewM=11;viewY--} if(editing!=="new
 $("next").onclick=()=>{ viewM++; if(viewM>11){viewM=0;viewY++} if(editing!=="new"&&editing!=="novoGasto") editing=null; render(); };
 $("hoje").onclick=()=>{ viewY=now.getFullYear(); viewM=now.getMonth(); render(); };
 const abrirNova=()=>{ editing="new"; $("formHost").dataset.for=""; render(); $("formHost").scrollIntoView({behavior:"smooth",block:"nearest"}); };
-$("lancarBtn").onclick=abrirGasto; $("addBtn2").onclick=abrirNova;
+$("lancarBtn").onclick=abrirGasto; $("addBtn2").onclick=abrirNova; $("novaContaBtn").onclick=abrirNova;
 $("gList").addEventListener("click",e=>{ const b=e.target.closest("[data-gedit]"); if(!b) return; editing=b.closest("li").dataset.id; $("formHost").dataset.for=""; render(); $("formHost").scrollIntoView({behavior:"smooth",block:"nearest"}); });
 document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ filtro=b.dataset.f; document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b)); render(); });
 $("list").addEventListener("click",async e=>{
