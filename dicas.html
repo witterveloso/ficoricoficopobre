@@ -283,6 +283,7 @@ function esconderTip(){ tip.classList.remove("on"); }
 document.addEventListener("scroll",esconderTip,{passive:true});
 
 let contas=[], entradas=[], metas=[], M=null;
+window.metasVis=()=>metas.filter(m=>m.tipo!=="cofrinho");
 
 /* ---------- diagnóstico ---------- */
 function dadosMes(m){
@@ -370,7 +371,7 @@ function desenharReserva(){
 /* ---------- metas ---------- */
 const TIPOS={objetivo:"Objetivo",reserva:"Reserva",divida:"Dívida",aposentadoria:"Aposentadoria"};
 function desenharMetas(){
-  const ul=$("metas");
+  const ul=$("metas"); const metas=window.metasVis();
   if(!metas.length){ ul.innerHTML='<li class="vazio" style="padding:4px 0">Nenhuma meta ainda. Que tal começar pela reserva de emergência?</li>'; return; }
   ul.innerHTML=metas.map(m=>{
     const alvo=Number(m.alvo), g=Number(m.guardado), falta=Math.max(0,alvo-g), pct=Math.min(100,Math.round(g/alvo*100));

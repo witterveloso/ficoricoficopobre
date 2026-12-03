@@ -519,6 +519,27 @@ input,select,textarea{font-size:16px!important}
 .a-list .listhead{flex-wrap:nowrap}.a-list .listhead .btn{white-space:nowrap;flex:none}.a-gastos .listhead{flex-wrap:nowrap}.a-gastos .listhead h2{font-size:clamp(17px,4.8vw,20px);white-space:nowrap}.a-gastos .listhead .btn{white-space:nowrap;flex:none}
 @media(max-width:400px){.a-gastos .listhead .btn{padding-left:12px;padding-right:12px}}
 .g-sub{margin:-4px 0 0;color:var(--muted);font-size:13.5px}
+.a-cofre{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.a-cofre .listhead{flex-wrap:nowrap}.a-cofre .listhead .btn{white-space:nowrap;flex:none}
+.cf-tot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#FFF4DB;border-radius:14px;padding:10px 14px}
+.cf-tot b{font-size:20px}.cf-tot small{color:var(--muted);flex-basis:100%}
+.cf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cf{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.cf-top{display:flex;gap:12px;align-items:center}
+.cf-ic{font-size:26px;width:44px;height:44px;border-radius:14px;background:#FFF4DB;display:grid;place-items:center;flex:none}
+.cf-nome{flex:1;min-width:0}.cf-nome b{display:block;font-size:16px;overflow-wrap:anywhere}.cf-nome small{color:var(--muted)}
+.cf-val{text-align:right;font-weight:800;white-space:nowrap}.cf-val small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.cf-prog{height:10px;border-radius:99px;background:#F1EADF;overflow:hidden}.cf-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F7BE24,#12B76A)}
+.cf-info{margin:0;font-size:13.5px;color:var(--ink)}.cf-info .mut{color:var(--muted)}
+.cf-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.cf-acoes input{flex:1 1 80px;width:80px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit}
+.cf-acoes .btn{padding:8px 12px;font-size:14px;flex:none}.cf-acoes .btn.sec{background:#fff;color:var(--ink);border:1.5px solid #D6CBB8;box-shadow:0 3px 0 #E8DFD0}
+.cf-mais{all:unset;cursor:pointer;color:var(--muted);font-size:13px;text-decoration:underline}
+.cf-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:1px dashed var(--line);border-radius:16px;padding:14px}
+.cf-form .full{grid-column:1/-1}.cf-form label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.cf-form input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+.cf-emojis{display:flex;gap:6px;flex-wrap:wrap}.cf-emojis button{border:1px solid var(--line);background:#fff;border-radius:12px;font-size:20px;width:42px;height:42px;cursor:pointer}
+.cf-emojis button[aria-pressed="true"]{background:#FFF4DB;border-color:#F59E0B}
+@media(max-width:400px){.cf-form{grid-template-columns:1fr}}
 .g-tot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#FFF4DB;border-radius:14px;padding:10px 14px}
 .g-tot span{font-size:13px;color:var(--muted);font-weight:600} .g-tot b{font-family:var(--f-display);font-size:22px;color:#B45309} .g-tot small{color:var(--muted)}
 .glist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -848,6 +869,25 @@ a.casal-btn{text-decoration:none;color:inherit}
     <p class="note" id="gVazio" style="text-align:left;margin:0">Nenhum gasto lançado neste mês. Toque em <b>+ Lançar gasto</b> ou mande um áudio pelo WhatsApp.</p>
   </section>
 
+  <section class="a-cofre" aria-labelledby="cfTit">
+    <div class="listhead">
+      <h2 id="cfTit">🐷 Cofrinho</h2>
+      <button type="button" class="btn" id="cfNovoBtn">+ Novo cofrinho</button>
+    </div>
+    <p class="g-sub">Separe um dinheiro para a viagem ou para aquela compra que você está planejando. O que você guarda sai do saldo do mês e fica reservado aqui.</p>
+    <div class="cf-tot" id="cfTot" hidden><span>Guardado nos cofrinhos</span><b id="cfTotal">R$ 0,00</b><small id="cfQtd"></small></div>
+    <form class="cf-form" id="cfForm" hidden novalidate>
+      <div class="full"><label for="cfNome">Para que é o cofrinho?</label><input id="cfNome" maxlength="60" placeholder="Ex.: Viagem para a praia, celular novo"></div>
+      <div class="full"><label>Escolha um ícone</label><div class="cf-emojis" id="cfEmojis"></div></div>
+      <div><label for="cfAlvo">Quanto precisa juntar</label><input id="cfAlvo" inputmode="numeric" data-money placeholder="R$ 0,00"></div>
+      <div><label for="cfPrazo">Até quando (opcional)</label><input id="cfPrazo" type="month"></div>
+      <p class="a-msg erro full" id="cfErr" hidden style="margin:0"></p>
+      <div class="full cf-acoes"><button type="submit" class="btn">Criar cofrinho</button><button type="button" class="btn sec" id="cfCancelar">Cancelar</button></div>
+    </form>
+    <ul class="cf-list" id="cfList"></ul>
+    <p class="note" id="cfVazio" style="text-align:left;margin:0">Nenhum cofrinho ainda. Toque em <b>+ Novo cofrinho</b> e dê um nome para o seu sonho.</p>
+  </section>
+
   <footer class="rodape" id="rodape">
     <p class="rod-aviso" id="modeNote" hidden></p>
     <div class="rod-acoes"><button type="button" class="rod-btn" id="tourBtn"><span aria-hidden="true">🧭</span> Como usar o app</button><button type="button" class="rod-btn" id="fbBtn"><span aria-hidden="true">💬</span> Dar opinião</button><button type="button" class="rod-btn" id="supBtn"><span aria-hidden="true">🛟</span> Suporte</button></div>
@@ -865,7 +905,7 @@ const CATS_BASE = [
   ["Cemitério","--c8"],["IA","--c7"],["Combustível","--c2"],["Estacionamento","--c6"],
   ["Moradia","--c1"],["Energia","--c3"],["Água","--c2"],["Internet e telefone","--c7"],
   ["Mercado","--c6"],["Cartão de crédito","--c5"],["Educação","--c4"],["Saúde","--c8"],
-  ["Transporte","--c2"],["Compras online","--c7"],["Assinaturas","--c4"],["Impostos e taxas","--c8"],["Outros","--c8"]
+  ["Transporte","--c2"],["Compras online","--c7"],["Cofrinho","--c3"],["Assinaturas","--c4"],["Impostos e taxas","--c8"],["Outros","--c8"]
 ];
 let CATS = CATS_BASE.slice();
 const catColor = n => { const c = CATS.find(x=>x[0]===n)||CATS_BASE.find(x=>x[0]===n); const v=c?c[1]:"--c8"; return /^--/.test(v)?`var(${v})`:v; };
@@ -904,6 +944,7 @@ const loaded = {contas:false,entradas:false,balancos:false};
 let filtro = "todas";
 let editing = null; // id or "new" or null
 let store = null;
+let cofrinhos = [];
 
 const $ = id => document.getElementById(id);
 function toast(t){ const el=$("toast"); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,2400); }
@@ -972,6 +1013,7 @@ function render(){
   renderEntradas(k, ents, eFixa, eCnpj, totalSaldo, ar);
   renderBalanco(k);
   renderAnalise(k);
+  renderCofrinhos();
   $("grafBtn").href=$("verGraf").href="graficos.html?mes="+k;
 
   // categorias
@@ -1240,6 +1282,61 @@ async function run(fn,okMsg){
   try{ await fn(); if(okMsg) toast(okMsg); }
   catch(e){ console.error(e); toast(e && e.code==="permission_denied" ? "Você só pode ver estas contas. Peça acesso de edição ao dono da página." : "Não consegui salvar. Confira sua conexão e tente de novo."); }
 }
+
+/* ---------- cofrinho ---------- */
+const CF_EMOJIS=["✈️","🏖️","🛍️","📱","🚗","🏠","🎁","🎓","🐷"];
+let cfEmoji="✈️";
+const cfMesNome=m=>{ const [y,mm]=m.split("-").map(Number); return MESES[mm-1]+" de "+y; };
+const cfMeses=(a,b)=>{ const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number); return (y2-y1)*12+(m2-m1); };
+function renderCofrinhos(){
+  const ul=$("cfList"); if(!ul) return;
+  const tot=cofrinhos.reduce((s,m)=>s+Number(m.guardado||0),0);
+  $("cfTot").hidden=!cofrinhos.length; $("cfTotal").textContent=fmt(tot);
+  $("cfQtd").textContent=cofrinhos.length===1?"1 cofrinho":cofrinhos.length+" cofrinhos";
+  $("cfVazio").hidden=!!cofrinhos.length;
+  ul.innerHTML=cofrinhos.map(m=>{
+    const alvo=Number(m.alvo), g=Number(m.guardado||0), falta=Math.max(0,alvo-g), pct=Math.min(100,Math.round(g/alvo*100));
+    let info;
+    if(falta<=0) info="🎉 Meta alcançada! Quando usar o dinheiro, toque em <b>Concluir</b>.";
+    else if(!m.prazo) info=`Faltam <b>${fmt(falta)}</b>.`;
+    else { const n=cfMeses(TODAY_YM,m.prazo)+1; info = n<=0 ? `O prazo de ${cfMesNome(m.prazo)} passou e faltam <b>${fmt(falta)}</b>.` : `Guarde <b>${fmt(Math.ceil(falta/n*100)/100)} por mês</b> até ${cfMesNome(m.prazo)} <span class="mut">· faltam ${fmt(falta)}</span>`; }
+    return `<li class="cf" data-id="${esc(m.id)}"><div class="cf-top"><span class="cf-ic" aria-hidden="true">${esc(m.emoji||"🐷")}</span><div class="cf-nome"><b>${esc(m.nome)}</b><small>${pct}% do total</small></div><div class="cf-val">${fmt(g)}<small>de ${fmt(alvo)}</small></div></div>
+      <div class="cf-prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso de ${esc(m.nome)}"><i style="width:${pct}%"></i></div>
+      <p class="cf-info">${info}</p>
+      <div class="cf-acoes"><input inputmode="numeric" data-money placeholder="R$ 0,00" aria-label="Valor para ${esc(m.nome)}" data-cfv><button type="button" class="btn" data-cf="guardar">Guardar</button><button type="button" class="btn sec" data-cf="tirar">Tirar</button></div>
+      <div class="cf-acoes"><button type="button" class="cf-mais" data-cf="concluir">${falta<=0?"Concluir":"Já usei o dinheiro"}</button><span style="flex:1"></span><button type="button" class="cf-mais" data-cf="excluir">Excluir</button></div></li>`;
+  }).join("");
+}
+function cfMov(m,v,nome){ const hoje=iso(now); return {nome:nome+" "+m.nome,categoria:"Cofrinho",valor:v,dia:now.getDate(),tipo:"unica",mes:TODAY_YM,natureza:"gasto",pagos:{[TODAY_YM]:{em:hoje,por:meEmail}},valores:{},obs:null}; }
+async function cfAtualizar(m,g){ const r=await sb.from("metas").update({guardado:Math.max(0,Math.round(g*100)/100),atualizado_em:new Date().toISOString()}).eq("id",m.id); if(r.error) throw r.error; }
+function cfAbrirForm(abrir){ const f=$("cfForm"); f.hidden=!abrir; $("cfErr").hidden=true; if(abrir){ f.reset(); cfEmoji="✈️"; cfDesenharEmojis(); $("cfNome").focus(); } }
+function cfDesenharEmojis(){ $("cfEmojis").innerHTML=CF_EMOJIS.map(e=>`<button type="button" data-em="${e}" aria-pressed="${e===cfEmoji}" aria-label="Ícone ${e}">${e}</button>`).join(""); }
+$("cfNovoBtn").onclick=()=>cfAbrirForm($("cfForm").hidden);
+$("cfCancelar").onclick=()=>cfAbrirForm(false);
+$("cfEmojis").onclick=e=>{ const b=e.target.closest("[data-em]"); if(!b) return; cfEmoji=b.dataset.em; cfDesenharEmojis(); };
+$("cfForm").onsubmit=async e=>{
+  e.preventDefault(); const fail=t=>{ $("cfErr").textContent=t; $("cfErr").hidden=false; };
+  const nome=$("cfNome").value.trim(), alvo=parseMoney($("cfAlvo").value), prazo=$("cfPrazo").value||null;
+  if(!nome) return fail("Dê um nome para o cofrinho, por exemplo “Viagem de julho”.");
+  if(!(alvo>0)) return fail("Digite quanto você precisa juntar.");
+  if(prazo && prazo<TODAY_YM) return fail("Escolha um mês a partir deste.");
+  const r=await sb.from("metas").insert({nome,tipo:"cofrinho",alvo,guardado:0,prazo,emoji:cfEmoji});
+  if(r.error){ console.error(r.error); return fail("Não consegui criar. Confira sua conexão e tente de novo."); }
+  cfAbrirForm(false); toast("Cofrinho criado"); await store.refresh();
+};
+$("cfList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-cf]"); if(!b) return; const li=b.closest(".cf"); const m=cofrinhos.find(x=>x.id===li.dataset.id); if(!m) return;
+  const g=Number(m.guardado||0), inp=li.querySelector("[data-cfv]"), v=parseMoney(inp.value);
+  const acao=b.dataset.cf;
+  if(acao==="guardar"){ if(!(v>0)) return inp.focus();
+    await run(async()=>{ await cfAtualizar(m,g+v); await store.add("contas",cfMov(m,v,"Cofrinho:")); },`${fmt(v)} guardados em ${m.nome}`); }
+  else if(acao==="tirar"){ if(!(v>0)) return inp.focus(); if(v>g) return toast(`Só tem ${fmt(g)} neste cofrinho.`);
+    await run(async()=>{ await cfAtualizar(m,g-v); await store.add("contas",cfMov(m,-v,"Resgate do cofrinho:")); },`${fmt(v)} voltaram para o saldo`); }
+  else if(acao==="concluir"){ if(!confirm(`Encerrar o cofrinho “${m.nome}”? O dinheiro guardado conta como usado e não volta para o saldo.`)) return;
+    await run(async()=>{ const r=await sb.from("metas").delete().eq("id",m.id); if(r.error) throw r.error; await store.refresh(); },"Cofrinho concluído. Aproveite!"); }
+  else if(acao==="excluir"){ if(!confirm(`Excluir o cofrinho “${m.nome}”?${g>0?` Os ${fmt(g)} guardados voltam para o saldo deste mês.`:""}`)) return;
+    await run(async()=>{ const r=await sb.from("metas").delete().eq("id",m.id); if(r.error) throw r.error; if(g>0) await store.add("contas",cfMov(m,-g,"Resgate do cofrinho:")); else await store.refresh(); },"Cofrinho excluído"); }
+});
 
 /* ---------- eventos ---------- */
 /* ---------- escolher mês ---------- */
@@ -1674,7 +1771,8 @@ const numBal=b=>({mes:b.mes,entradas:Number(b.entradas),fixa:Number(b.fixa),cnpj
 function supaStore(sb){
   let rt=null, refT=null;
   async function refresh(){
-    const [c,e,b]=await Promise.all(["contas","entradas","balancos"].map(t=>sb.from(t).select("*")));
+    const [c,e,b,mt]=await Promise.all([...["contas","entradas","balancos"].map(t=>sb.from(t).select("*")),sb.from("metas").select("*").eq("tipo","cofrinho").order("criado_em")]);
+    cofrinhos=(mt&&!mt.error&&mt.data)||[];
     const err=c.error||e.error||b.error; if(err) throw err;
     contas=c.data.map(r=>fromRow("contas",r)); entradas=e.data.map(r=>fromRow("entradas",r));
     balancos={}; b.data.forEach(x=>balancos[x.mes]=numBal(x));
@@ -1700,8 +1798,8 @@ function mostrarLogin(msg,tipo){ $("auth").hidden=false; $("app").hidden=true; $
 /* ---------- sessão, casal, administração e personalização ---------- */
 let meEmail="", meuPerfil=null, casa=null, membros=[], convites=[], adm={tab:"pend",perfis:[],casas:[],convites:[]};
 const PALETA=["#12B76A","#3B82F6","#F59E0B","#8B5CF6","#FF5B5B","#14B8A6","#EC4899","#6B7280"];
-const DASH=[["saldo","Saldo do mês"],["totais","Entradas, gastos e atrasadas"],["analise","Análise do mês"],["atrasadas","Contas atrasadas"],["resumo","Resumo do mês"],["entradas","Entradas do mês"],["contas","Contas do mês"],["gastos","Gastos do dia a dia"],["categorias","Para onde vai o dinheiro"],["balanco","Balanço mês a mês"]];
-const WSEL={analise:"#analise",saldo:"#saldoCard",totais:".topsum",atrasadas:"#oldLate",resumo:".summary",entradas:".a-ent",contas:".a-list",gastos:".a-gastos",categorias:"#cats",balanco:".a-bal"};
+const DASH=[["saldo","Saldo do mês"],["totais","Entradas, gastos e atrasadas"],["analise","Análise do mês"],["atrasadas","Contas atrasadas"],["resumo","Resumo do mês"],["entradas","Entradas do mês"],["contas","Contas do mês"],["gastos","Gastos do dia a dia"],["cofrinho","Cofrinho"],["categorias","Para onde vai o dinheiro"],["balanco","Balanço mês a mês"]];
+const WSEL={analise:"#analise",saldo:"#saldoCard",totais:".topsum",atrasadas:"#oldLate",resumo:".summary",entradas:".a-ent",contas:".a-list",gastos:".a-gastos",cofrinho:".a-cofre",categorias:"#cats",balanco:".a-bal"};
 const TIPOS={texto:"Texto",numero:"Número",data:"Data",lista:"Lista de opções"};
 const nomeDe=e=>{ const m=membros.find(x=>x.email===String(e||"").toLowerCase()); return (m&&m.nome)||String(e||"").split("@")[0]; };
 function quemTxt(c,k){
@@ -2037,6 +2135,7 @@ const TOUR=[
   ["#lancarBtn","Lançar um gasto","Toque aqui e escolha: <b>Gasto do dia</b> (pão, mercado, combustível, já pago hoje) ou <b>Conta do mês</b> (aluguel, luz, internet, com vencimento). Comprou parcelado? Em Conta do mês, escolha <b>Parcelado</b> em “Repete?”, diga quantas parcelas e o app coloca uma em cada mês, mostrando em qual você está, como 3/10. No valor, digite só os números."],
   [".a-list","Contas do mês","Importante: a conta só sai do seu saldo quando você toca no <b>✓</b> para confirmar que pagou. Antes disso ela aparece como “a pagar”. Use o ✕ se não foi paga e toque no nome da conta para editar ou excluir."],
   [".a-gastos","Gastos do dia a dia","Os mais recentes aparecem primeiro. Se quiser, guarde o lugar da compra com “Onde estou”."],
+  [".a-cofre","Cofrinho","Crie um cofrinho para a viagem ou para uma compra futura. O que você guarda sai do saldo do mês e fica reservado. Precisou? Toque em <b>Tirar</b> e o dinheiro volta para o saldo."],
   [".a-ent","Entradas","Cadastre seu salário e outras rendas com o dia em que caem na conta. O app só conta a partir desse dia."],
   [".month","Trocar de mês","Use as setas para ver meses anteriores ou planejar os próximos."],
   [".topnav","Menu do app","<b>Casal</b>: convide quem divide as contas com você. <b>Dicas</b>: aprenda a poupar e crie metas. <b>Gráficos</b>: veja para onde vai o dinheiro. <b>Personalizar</b>: categorias e campos do seu jeito."],
